@@ -1,36 +1,106 @@
 @extends('layouts.app')
 
 @section('content')
-<div class="container" style="max-width: 500px;">
-    <div class="card shadow border-0" style="border-radius: 15px;">
-        <div class="card-header text-white text-center fw-bold py-3" style="background-color: #F93318; border-radius: 15px 15px 0 0;">
-            TAMBAH KARTU
-        </div>
-        <div class="card-body p-4">
-            <form action="{{ route('cards.store') }}" method="POST" enctype="multipart/form-data">
-                @csrf
-                <div class="mb-3">
-                    <label class="fw-bold small">Nama Kartu</label>
-                    <input type="text" name="name" class="form-control shadow-sm" required>
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="card shadow-lg border-0" style="border-radius: 20px; overflow: hidden;">
+                <div class="card-header border-0 py-4" style="background: linear-gradient(45deg, #2d6a4f, #52b788);">
+                    <h4 class="text-white text-center mb-0 fw-bold">
+                        <i class="bi bi-plus-circle-dotted me-2"></i>TAMBAH KARTU BARU
+                    </h4>
                 </div>
-                <div class="row">
-                    <div class="col-6 mb-3">
-                        <label class="fw-bold small">PSA Rating</label>
-                        <input type="number" name="psa" class="form-control shadow-sm" min="1" max="10" required>
-                    </div>
-                    <div class="col-6 mb-3">
-                        <label class="fw-bold small">Harga (Rp)</label>
-                        <input type="number" name="price" class="form-control shadow-sm" required>
-                    </div>
+
+                <div class="card-body p-4 p-lg-5 bg-white">
+                    <form action="{{ route('cards.store') }}" method="POST" enctype="multipart/form-data">
+                        @csrf
+                        
+                        <!-- Nama Kartu -->
+                        <div class="mb-4">
+                            <label class="form-label fw-bold text-success small text-uppercase">Nama Pokemon</label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-light border-success text-success"><i class="bi bi-person-badge"></i></span>
+                                <input type="text" name="name" class="form-control border-success shadow-none" placeholder="Contoh: Pikachu" required>
+                            </div>
+                        </div>
+
+                        <!-- Tipe / Kategori -->
+                        <div class="mb-4">
+                            <label class="form-label fw-bold text-success small text-uppercase">Tipe / Kategori</label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-light border-success text-success"><i class="bi bi-tag"></i></span>
+                                <select name="category_id" class="form-select border-success shadow-none" required>
+                                    <option value="" selected disabled>Pilih Tipe Pokemon</option>
+                                    @foreach($categories as $category)
+                                        <option value="{{ $category->id }}">{{ $category->name }}</option>
+                                    @endforeach
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6 mb-4">
+                                <label class="form-label fw-bold text-success small text-uppercase">PSA Grade (1-10)</label>
+                                <input type="number" name="psa" class="form-control border-success shadow-none" min="1" max="10" placeholder="10" required>
+                            </div>
+                            <div class="col-md-6 mb-4">
+                                <label class="form-label fw-bold text-success small text-uppercase">Harga (IDR)</label>
+                                <input type="number" name="price" class="form-control border-success shadow-none" placeholder="150000" required>
+                            </div>
+                        </div>
+
+                        <!-- Bagian Gambar: URL atau Upload -->
+                        <div class="mb-4">
+                            <label class="form-label fw-bold text-success small text-uppercase">Gambar Kartu</label>
+                            
+                            <!-- Input URL -->
+                            <div class="input-group mb-2">
+                                <span class="input-group-text bg-light border-success text-success"><i class="bi bi-link-45deg"></i></span>
+                                <input type="url" name="image_url" class="form-control border-success shadow-none" placeholder="Tempel URL gambar di sini (opsional)">
+                            </div>
+
+                            <div class="text-center my-2 text-muted fw-bold small">--- ATAU ---</div>
+
+                            <!-- Input File -->
+                            <div class="border border-success border-2 border-dashed rounded-3 p-3 text-center bg-light">
+                                <input type="file" name="image_file" class="form-control d-none" id="imageUpload" accept="image/*">
+                                <label for="imageUpload" class="mb-0" style="cursor: pointer;">
+                                    <i class="bi bi-cloud-arrow-up text-success fs-3"></i>
+                                    <p class="mb-0 small text-success fw-bold">Klik untuk upload file</p>
+                                    <p id="fileNameDisplay" class="text-muted extra-small mb-0 text-truncate">Maks. 2MB (JPG, PNG, WEBP)</p>
+                                </label>
+                            </div>
+                        </div>
+
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn btn-success py-3 fw-bold shadow-sm" style="border-radius: 12px; background-color: #2d6a4f;">
+                                SIMPAN KARTU
+                            </button>
+                            <a href="{{ route('cards.index') }}" class="btn btn-link text-decoration-none text-muted fw-bold">
+                                Batalkan & Kembali
+                            </a>
+                        </div>
+                    </form>
                 </div>
-                <div class="mb-4">
-                    <label class="fw-bold small">Foto Kartu</label>
-                    <input type="file" name="image" class="form-control shadow-sm" required>
-                </div>
-                <button type="submit" class="btn text-white w-100 fw-bold shadow-sm" style="background-color: #F93318; border-radius: 10px;">SIMPAN</button>
-                <a href="{{ route('cards.index') }}" class="btn btn-light w-100 mt-2 small">Batal</a>
-            </form>
+            </div>
         </div>
     </div>
 </div>
+
+<script>
+    // Script sederhana untuk menampilkan nama file yang dipilih
+    document.getElementById('imageUpload').onchange = function() {
+        const fileName = this.files[0].name;
+        document.getElementById('fileNameDisplay').innerHTML = "Terpilih: " + fileName;
+    };
+</script>
+
+<style>
+    .extra-small { font-size: 0.75rem; }
+    .border-dashed { border-style: dashed !important; }
+    input:focus, select:focus {
+        border-color: #52b788 !important;
+        box-shadow: 0 0 0 0.25rem rgba(82, 183, 136, 0.25) !important;
+    }
+</style>
 @endsection

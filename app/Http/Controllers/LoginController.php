@@ -32,7 +32,7 @@ class LoginController extends Controller
             $request->session()->regenerate();
 
             // Redirect ke halaman yang dituju sebelumnya atau ke halaman utama
-            return redirect()->intended('/cards');
+            return redirect()->intended('/dashboard');
         }
 
         // Jika gagal, kembali ke login dengan pesan error yang terbaca oleh $errors->any()

@@ -8,16 +8,34 @@ return new class extends Migration
 {
     /**
      * Run the migrations.
+     * Mengatur struktur tabel sesuai request: 
+     * id, created_at, updated_at, category_id, name, psa, price, image
      */
     public function up(): void
     {
         Schema::create('pokemon_cards', function (Blueprint $table) {
-            $table->id();
-            $table->timestamps();
+            $table->id(); // id
+            
+            // Relasi ke tabel categories (category_id)
             $table->foreignId('category_id')->constrained()->onDelete('cascade');
-            $table->string('name');
-            $table->integer('hp');
-            $table->bigInteger('price');
+            
+            $table->string('name'); // name
+            
+            /**
+             * PSA (Professional Sports Authenticator) Grade
+             * Menggantikan kolom 'hp' dari versi sebelumnya.
+             */
+            $table->integer('psa')->nullable(); 
+            
+            $table->bigInteger('price'); // price
+            
+            /**
+             * Kolom Gambar (image)
+             * Bisa diisi dengan URL atau path hasil upload.
+             */
+            $table->string('image')->nullable();
+            
+            $table->timestamps(); // created_at & updated_at
         });
     }
 

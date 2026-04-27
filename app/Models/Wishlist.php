@@ -31,6 +31,6 @@ class Wishlist extends Model
      */
     public function pokemonCard(): BelongsTo
     {
-        return $this->belongsTo(PokemonCard::class, 'pokemon_card_id');
+        return $this->belongsTo(Card::class, 'pokemon_card_id');
     }
 }

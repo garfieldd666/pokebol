@@ -4,14 +4,17 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\LoginController;
 use App\Http\Controllers\RegisterController;
 use App\Http\Controllers\CardController;
-use App\Http\Controllers\PokemonCardController;
 use App\Http\Controllers\WishlistController;
+use App\Http\Controllers\TransactionController;
 
-// Utama ke Login
-Route::get('/', function () { return redirect()->route('login'); });
+// Langsung arahkan ke dashboard jika sudah login
+Route::get('/', function () { 
+    return Auth::check() ? redirect()->route('dashboard') : redirect()->route('login'); 
+});
 
 // Katalog Publik
 Route::get('/cards', [CardController::class, 'index'])->name('cards.index');
+Route::get('/cards/{id}', [CardController::class, 'show'])->name('cards.show');
 
 // Guest Area
 Route::middleware('guest')->group(function () {
@@ -23,19 +26,25 @@ Route::middleware('guest')->group(function () {
 
 // Auth Area
 Route::middleware('auth')->group(function () {
+    // Dashboard terpusat yang membagi view
+    Route::get('/dashboard', [CardController::class, 'dashboard'])->name('dashboard');
+    
     Route::post('/logout', [LoginController::class, 'logout'])->name('logout');
 
-    // Wishlist (Nama tunggal sesuai folder)
-    Route::get('/wishlist', [WishlistController::class, 'index'])->name('wishlist.index');
-    Route::post('/wishlist', [WishlistController::class, 'store'])->name('wishlist.store');
-    Route::delete('/wishlist/{wishlist}', [WishlistController::class, 'destroy'])->name('wishlist.destroy');
+    // Wishlist & Transactions
+    Route::resource('wishlist', WishlistController::class);
+    Route::get('/transactions', [TransactionController::class, 'index'])->name('transactions.index');
+    Route::post('/transactions/{card_id}', [TransactionController::class, 'store'])->name('transactions.store');
 
     // Admin Area
     Route::middleware('role:admin')->group(function () {
-        Route::get('/cards/create', [PokemonCardController::class, 'create'])->name('cards.create');
-        Route::post('/cards', [PokemonCardController::class, 'store'])->name('cards.store');
-        Route::get('/cards/{id}/edit', [PokemonCardController::class, 'edit'])->name('cards.edit');
-        Route::put('/cards/{id}', [PokemonCardController::class, 'update'])->name('cards.update');
-        Route::delete('/cards/{id}', [PokemonCardController::class, 'destroy'])->name('cards.destroy');
+        Route::get('/admin/cards/create', [CardController::class, 'create'])->name('cards.create');
+        Route::post('/admin/cards', [CardController::class, 'store'])->name('cards.store');
+        Route::get('/admin/cards/{id}/edit', [CardController::class, 'edit'])->name('cards.edit');
+        Route::put('/admin/cards/{id}', [CardController::class, 'update'])->name('cards.update');
+        Route::delete('/admin/cards/{id}', [CardController::class, 'destroy'])->name('cards.destroy');
+        
+        // Update Status Transaksi oleh Admin
+        Route::patch('/transactions/{id}/status', [TransactionController::class, 'updateStatus'])->name('transactions.updateStatus');
     });
 });
