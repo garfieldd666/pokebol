@@ -2,8 +2,6 @@
 
 namespace Database\Seeders;
 
-use App\Models\User;
-// use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 
 class DatabaseSeeder extends Seeder
@@ -13,10 +11,13 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
-        // Panggil seeder lainnya di sini
+        // Urutan pemanggilan sangat penting!
+        // User dan Category harus ada sebelum Card.
+        // Card harus ada sebelum Wishlist.
         $this->call([
             UserSeeder::class,
             CategorySeeder::class,
+            WishlistSeeder::class,
         ]);
     }
 }
